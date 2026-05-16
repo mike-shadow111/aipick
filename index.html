@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIpick — найди свою нейросеть</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2026;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.15);
+    --text: #f0f0ee;
+    --muted: #888890;
+    --subtle: #444450;
+    --accent: #e8e0cc;
+    --gold: #c9a96e;
+    --gold-bg: rgba(201,169,110,0.1);
+    --teal: #4ecdc4;
+    --teal-bg: rgba(78,205,196,0.08);
+    --red: #ff6b6b;
+    --red-bg: rgba(255,107,107,0.08);
+    --blue: #74b9ff;
+    --blue-bg: rgba(116,185,255,0.08);
+    --purple: #a29bfe;
+    --purple-bg: rgba(162,155,254,0.08);
+    --green: #55efc4;
+    --green-bg: rgba(85,239,196,0.08);
+    --sans: 'DM Sans', sans-serif;
+    --serif: 'DM Serif Display', serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    background: rgba(14,15,17,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .logo em { color: var(--gold); font-style: normal; }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .nav-pill {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--muted);
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+  }
+
+  .nav-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* HERO */
+  .hero {
+    padding: 4rem 2rem 3rem;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .hero-label::before,
+  .hero-label::after {
+    content: '';
+    display: inline-block;
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(36px, 5vw, 54px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 1rem;
+    letter-spacing: -1px;
+  }
+
+  .hero p {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--subtle);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  #search {
+    width: 100%;
+    padding: 12px 16px 12px 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #search::placeholder { color: var(--subtle); }
+  #search:focus { border-color: var(--border-hover); }
+
+  /* FILTERS */
+  .filters-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 0;
+  }
+
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--subtle);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    min-width: 56px;
+  }
+
+  .pill {
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--sans);
+  }
+
+  .pill:hover { border-color: var(--border-hover); color: var(--text); }
+  .pill.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  /* MAIN GRID */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 4rem;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  .section-meta {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--subtle);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 3rem;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card:hover {
+    border-color: var(--border-hover);
+    background: var(--surface2);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--mono);
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    background: var(--surface2);
+    color: var(--muted);
+  }
+
+  .card-titles { flex: 1; }
+
+  .card-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .card-maker {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--subtle);
+  }
+
+  .card-super {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+
+  .t-teal   { background: var(--teal-bg);   color: var(--teal);   }
+  .t-blue   { background: var(--blue-bg);   color: var(--blue);   }
+  .t-gold   { background: var(--gold-bg);   color: var(--gold);   }
+  .t-purple { background: var(--purple-bg); color: var(--purple); }
+  .t-green  { background: var(--green-bg);  color: var(--green);  }
+  .t-red    { background: var(--red-bg);    color: var(--red);    }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .price {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--subtle);
+  }
+
+  .price.free-badge {
+    color: var(--green);
+    background: var(--green-bg);
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+
+  .go-btn {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-hover);
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--sans);
+    text-decoration: none;
+  }
+
+  .go-btn:hover { background: var(--text); color: var(--bg); }
+
+  /* EXPANDED DETAIL */
+  .card-detail {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .card.open .card-detail { display: block; }
+
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .pro-box, .con-box {
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .pro-box { background: var(--green-bg); color: var(--green); }
+  .con-box { background: var(--red-bg); color: var(--red); }
+
+  .pc-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 3px;
+  }
+
+  /* HF SECTION */
+  .hf-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hf-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .hf-text h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .hf-text p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .hf-search-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .hf-input {
+    flex: 1;
+    padding: 9px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .hf-input::placeholder { color: var(--subtle); }
+  .hf-input:focus { border-color: var(--border-hover); }
+
+  .hf-btn {
+    padding: 9px 18px;
+    background: var(--gold);
+    color: var(--bg);
+    border: none;
+    border-radius: 10px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+
+  .hf-btn:hover { opacity: 0.85; }
+  .hf-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .hf-results {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .hf-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .hf-card-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    word-break: break-all;
+  }
+
+  .hf-card-task {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .hf-card-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--subtle);
+    margin-bottom: 10px;
+  }
+
+  .hf-card-link {
+    font-size: 12px;
+    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .hf-card-link:hover { opacity: 0.75; }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 3rem;
+    color: var(--subtle);
+    font-size: 14px;
+    grid-column: 1/-1;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--subtle);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card { animation: fadeUp 0.3s ease both; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--subtle); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">AI<em>pick</em></div>
+  <div class="nav-right">
+    <span class="nav-pill">v1.0 · beta</span>
+    <span class="nav-count" id="nav-count">— нейросетей</span>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-label">навигатор по нейросетям</div>
+  <h1>Найди нейросеть<br>для своей задачи</h1>
+  <p>От текста до видео, от новичка до профи — здесь собраны лучшие AI-инструменты с честными описаниями.</p>
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+      <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <input type="text" id="search" placeholder="Поиск по задаче, инструменту..." oninput="render()">
+  </div>
+</div>
+
+<div class="filters-wrap">
+  <div class="filter-row">
+    <span class="filter-label">Задача</span>
+    <div id="task-pills"></div>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Цена</span>
+    <div id="price-pills"></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="section-head">
+    <span class="section-title">Редакция AIpick</span>
+    <span class="section-meta" id="count-label">загрузка...</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <!-- HUGGING FACE SECTION -->
+  <div class="section-head" style="margin-top:1rem">
+    <span class="section-title">Поиск по Hugging Face</span>
+    <span class="section-meta">тысячи технических моделей</span>
+  </div>
+
+  <div class="hf-banner">
+    <div class="hf-icon">🤗</div>
+    <div class="hf-text" style="flex:1">
+      <h3>Hugging Face — база открытых моделей</h3>
+      <p>Для разработчиков и исследователей. Введи тип задачи — откроем поиск по миллиону+ моделей прямо на Hugging Face.</p>
+      <div class="hf-search-row">
+        <input type="text" class="hf-input" id="hf-query" placeholder="Например: text-generation, image-classification..." />
+        <button class="hf-btn" id="hf-btn" onclick="searchHF()">Найти</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hf-results" id="hf-results"></div>
+
+</div>
+
+<footer>AIpick · ручная редакция + Hugging Face API · 2026</footer>
+
+<script>
+const CURATED = [
+  {
+    name: "ChatGPT", maker: "OpenAI", abbr: "GPT",
+    tasks: ["текст","код","изображения","поиск"],
+    price: "free+", priceLabel: "бесплатно / от $20/мес",
+    super: "Отвечает на всё — лучший старт в мире AI",
+    desc: "Самый популярный AI-ассистент в мире. GPT-4o пишет тексты, решает задачи, анализирует изображения и ищет актуальную информацию в интернете. Платная версия Plus открывает доступ к генерации изображений через DALL·E 3, расширенному анализу данных и плагинам. Подходит абсолютно всем — от школьников до разработчиков.",
+    pro: "Умеет почти всё, огромное сообщество", con: "Лучшие функции — только в платной версии",
+    url: "https://chat.openai.com", tagColor: "t-blue"
+  },
+  {
+    name: "Claude", maker: "Anthropic", abbr: "CL",
+    tasks: ["текст","код","документы"],
+    price: "free+", priceLabel: "бесплатно / от $20/мес",
+    super: "Лучший для длинных текстов, анализа и рассуждений",
+    desc: "Разработан с фокусом на безопасность и точность. Модель Sonnet 4.5 держит в памяти до 200 000 токенов — это примерно 500 страниц текста за один диалог. Отлично справляется с анализом документов, юридическими текстами, кодом и сложными логическими задачами. Не галлюцинирует так часто, как конкуренты.",
+    pro: "Огромный контекст, честные ответы", con: "Нет генерации изображений",
+    url: "https://claude.ai", tagColor: "t-gold"
+  },
+  {
+    name: "Gemini", maker: "Google", abbr: "GM",
+    tasks: ["текст","изображения","поиск","код"],
+    price: "free+", priceLabel: "бесплатно / от $20/мес",
+    super: "Нейросеть Google — живой интернет и экосистема",
+    desc: "Встроен прямо в Gmail, Google Docs и Drive. Модель Gemini 2.0 Flash умеет работать одновременно с текстом, изображениями, аудио и видео. В отличие от ChatGPT всегда имеет доступ к свежим данным из интернета без дополнительной подписки. Идеален для тех, кто уже в экосистеме Google.",
+    pro: "Актуальные данные, интеграция с Google", con: "Слабее конкурентов в творческих задачах",
+    url: "https://gemini.google.com", tagColor: "t-blue"
+  },
+  {
+    name: "Midjourney", maker: "Midjourney", abbr: "MJ",
+    tasks: ["изображения"],
+    price: "paid", priceLabel: "от $10/мес",
+    super: "Генератор арта — результаты как с галерейной выставки",
+    desc: "Эталон качества среди генераторов изображений. Версия v6.1 создаёт фотореалистичные снимки, иллюстрации и концепт-арты по текстовому описанию. Работает через Discord или веб-интерфейс. Особенно силён в художественных стилях, архитектуре и портретах. Используется профессиональными дизайнерами и киностудиями.",
+    pro: "Лучшее художественное качество на рынке", con: "Нет бесплатного плана, интерфейс не очевидный",
+    url: "https://midjourney.com", tagColor: "t-purple"
+  },
+  {
+    name: "Perplexity", maker: "Perplexity AI", abbr: "PX",
+    tasks: ["поиск","текст"],
+    price: "free+", priceLabel: "бесплатно / от $20/мес",
+    super: "Поисковик нового поколения — суть вместо ссылок",
+    desc: "Ищет информацию в реальном времени и сразу формирует структурированный ответ с цитатами и ссылками на источники. Не нужно открывать 10 вкладок — всё в одном месте. Отличная альтернатива Google для исследований, учёбы и работы с актуальными данными. Pro-версия даёт доступ к GPT-4 и Claude внутри одного интерфейса.",
+    pro: "Источники видны, данные всегда свежие", con: "Слабее в творческих и технических задачах",
+    url: "https://perplexity.ai", tagColor: "t-teal"
+  },
+  {
+    name: "Sora", maker: "OpenAI", abbr: "SR",
+    tasks: ["видео"],
+    price: "paid", priceLabel: "от $20/мес (через ChatGPT Plus)",
+    super: "Генерирует реалистичное видео из текста",
+    desc: "Первая публично доступная система генерации видео от OpenAI. Создаёт ролики длиной до 20 секунд в разрешении до 1080p по текстовому описанию. Понимает физику, освещение и движение камеры. Пока уступает реальным съёмкам в деталях, но темп развития стремительный. Доступна пользователям ChatGPT Plus и Pro.",
+    pro: "Лучшее понимание физики и движений", con: "Ограничение по длине, артефакты на руках",
+    url: "https://sora.com", tagColor: "t-red"
+  },
+  {
+    name: "ElevenLabs", maker: "ElevenLabs", abbr: "EL",
+    tasks: ["голос"],
+    price: "free+", priceLabel: "бесплатно / от $5/мес",
+    super: "Синтез и клонирование голоса — звучит как человек",
+    desc: "Лидер в синтезе речи. Превращает любой текст в естественную речь с правильными интонациями, паузами и эмоциями. Умеет клонировать голос по образцу от 1 минуты аудио. Поддерживает русский язык. Используется для озвучки видео, подкастов, аудиокниг и голосовых ассистентов. Бесплатный план — 10 000 символов в месяц.",
+    pro: "Максимально реалистичный синтез голоса", con: "Клонирование чужих голосов — этичный вопрос",
+    url: "https://elevenlabs.io", tagColor: "t-green"
+  },
+  {
+    name: "Runway", maker: "Runway", abbr: "RW",
+    tasks: ["видео","изображения"],
+    price: "free+", priceLabel: "бесплатно / от $12/мес",
+    super: "Профессиональный редактор видео с AI",
+    desc: "Комплексный инструмент для работы с видео. Gen-3 Alpha генерирует видео из текста или изображения, умеет анимировать фото и убирать фон. Есть инструменты для удаления объектов из кадра, изменения стиля видео и расширения изображений. Активно используется в Голливуде и рекламной индустрии. Бесплатный план — 125 кредитов.",
+    pro: "Профессиональные инструменты для видео", con: "Кредиты тратятся быстро на бесплатном плане",
+    url: "https://runwayml.com", tagColor: "t-purple"
+  },
+  {
+    name: "GitHub Copilot", maker: "GitHub / Microsoft", abbr: "GH",
+    tasks: ["код"],
+    price: "free+", priceLabel: "бесплатно для студентов / от $10/мес",
+    super: "AI-напарник для программистов прямо в редакторе",
+    desc: "Встраивается в VS Code, JetBrains и другие редакторы. Предлагает продолжение кода в реальном времени, пишет целые функции по комментарию на русском, объясняет чужой код и находит баги. Обучен на миллиардах строк с GitHub. Студентам и преподавателям — бесплатно через GitHub Education. Поддерживает все популярные языки программирования.",
+    pro: "Работает прямо в редакторе, знает весь GitHub", con: "Иногда уверенно предлагает неправильный код",
+    url: "https://github.com/features/copilot", tagColor: "t-blue"
+  },
+  {
+    name: "Khanmigo", maker: "Khan Academy", abbr: "KH",
+    tasks: ["учёба","текст"],
+    price: "free+", priceLabel: "бесплатно для учеников",
+    super: "AI-репетитор — объясняет шаг за шагом, не решает за тебя",
+    desc: "Создан специально для обучения совместно с Антропик (на базе Claude). Принципиально не даёт готовых ответов — задаёт наводящие вопросы, чтобы ученик дошёл до решения сам. Покрывает математику, физику, химию, историю, программирование. Следит за прогрессом. Пока в основном на английском, но понимает русский. Бесплатен для учеников K–12.",
+    pro: "Учит думать, не списывать", con: "Интерфейс и большинство материалов — на английском",
+    url: "https://www.khanacademy.org/khan-labs", tagColor: "t-green"
+  },
+  {
+    name: "DeepL", maker: "DeepL SE", abbr: "DL",
+    tasks: ["текст"],
+    price: "free+", priceLabel: "бесплатно / от €8/мес",
+    super: "Лучший переводчик в мире — стабильно точнее конкурентов",
+    desc: "Нейросетевой переводчик, который в независимых тестах регулярно обходит Google Translate и Microsoft Translator по качеству. Особенно силён в европейских языках и русском. Помимо перевода умеет улучшать стиль текста, адаптировать тон и проверять грамматику. Бесплатная версия — до 500 000 символов в месяц, без лимита на файлы Word и PDF.",
+    pro: "Лучшее качество перевода, поддержка русского", con: "Платный API, ограничения на объём в free",
+    url: "https://deepl.com", tagColor: "t-teal"
+  },
+  {
+    name: "Stable Diffusion", maker: "Stability AI", abbr: "SD",
+    tasks: ["изображения"],
+    price: "free", priceLabel: "полностью бесплатно",
+    super: "Открытый код — генерация без цензуры и лимитов",
+    desc: "Единственный топовый генератор изображений с открытым исходным кодом. Можно запустить локально на своём компьютере (нужна видеокарта) или через бесплатные онлайн-сервисы вроде Automatic1111 или ComfyUI. Тысячи готовых моделей и стилей от сообщества. Нет ограничений платформы — полный контроль над результатом.",
+    pro: "Бесплатно, открытый код, нет лимитов", con: "Нужна видеокарта или терпение с онлайн-сервисами",
+    url: "https://stability.ai", tagColor: "t-purple"
+  },
+  {
+    name: "Notion AI", maker: "Notion Labs", abbr: "NO",
+    tasks: ["текст","документы"],
+    price: "paid", priceLabel: "от $10/мес (добавляется к Notion)",
+    super: "AI прямо в заметках — пишет, структурирует, суммирует",
+    desc: "Встроен прямо в рабочее пространство Notion. Умеет генерировать текст, переписывать и улучшать написанное, создавать таблицы и списки из сырых мыслей, суммировать длинные страницы и переводить. Не нужно копировать текст в другое приложение — всё происходит там, где уже хранятся заметки. Особенно удобен для студентов и команд.",
+    pro: "Не нужно переключаться между приложениями", con: "Требует отдельную оплату поверх подписки Notion",
+    url: "https://notion.so/product/ai", tagColor: "t-gold"
+  },
+  {
+    name: "Canva AI", maker: "Canva", abbr: "CV",
+    tasks: ["изображения","текст"],
+    price: "free+", priceLabel: "бесплатно / от $13/мес",
+    super: "Дизайн для всех — AI-инструменты без навыков",
+    desc: "Онлайн-редактор дизайна с набором AI-функций. Magic Media генерирует изображения из текста, Magic Write пишет подписи и заголовки, Background Remover убирает фон одним кликом. Dream Lab создаёт иллюстрации в разных стилях. Всё это работает прямо в браузере без установки. Идеально для презентаций, постов в соцсети и простого дизайна.",
+    pro: "Очень просто, всё в одном браузере", con: "Слабее специализированных инструментов по качеству",
+    url: "https://canva.com", tagColor: "t-purple"
+  },
+  {
+    name: "Whisper", maker: "OpenAI", abbr: "WH",
+    tasks: ["голос"],
+    price: "free", priceLabel: "бесплатно (открытый код)",
+    super: "Точная расшифровка речи в текст — включая русский",
+    desc: "Открытая модель от OpenAI для транскрибации аудио и видео. Поддерживает 99 языков включая русский, автоматически расставляет знаки препинания и определяет язык. Доступна напрямую через Python или через онлайн-сервисы вроде Whisper.ai и Auphonic. API стоит $0.006 за минуту. Используется для субтитров, транскриптов встреч и диктовки.",
+    pro: "Бесплатно, точная расшифровка русского", con: "Прямой запуск требует технических навыков",
+    url: "https://openai.com/research/whisper", tagColor: "t-teal"
+  }
+];
+
+const TASKS = ["все","текст","изображения","код","видео","голос","поиск","учёба","документы"];
+const PRICES = ["все","бесплатно","есть бесплатный план","только платно"];
+
+let activeTask = "все";
+let activePrice = "все";
+
+function makePills(container, items, getActive, setActive) {
+  const wrap = document.getElementById(container);
+  wrap.style.display = "flex";
+  wrap.style.gap = "6px";
+  wrap.style.flexWrap = "wrap";
+  items.forEach(item => {
+    const btn = document.createElement("button");
+    btn.className = "pill" + (getActive() === item ? " on" : "");
+    btn.textContent = item;
+    btn.onclick = () => { setActive(item); render(); makePills(container, items, getActive, setActive); };
+    wrap.appendChild(btn);
+  });
+}
+
+function priceMatch(card) {
+  if (activePrice === "все") return true;
+  if (activePrice === "бесплатно") return card.price === "free";
+  if (activePrice === "есть бесплатный план") return card.price === "free+";
+  if (activePrice === "только платно") return card.price === "paid";
+  return true;
+}
+
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  const filtered = CURATED.filter(c => {
+    const taskOk = activeTask === "все" || c.tasks.includes(activeTask);
+    const priceOk = priceMatch(c);
+    const searchOk = !q || c.name.toLowerCase().includes(q) || c.super.toLowerCase().includes(q) || c.tasks.some(t => t.includes(q));
+    return taskOk && priceOk && searchOk;
+  });
+
+  document.getElementById("count-label").textContent = filtered.length + " инструментов";
+  document.getElementById("nav-count").textContent = CURATED.length + " нейросетей";
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty">Ничего не найдено — попробуй другие фильтры</div>';
+    return;
+  }
+
+  filtered.forEach((c, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.animationDelay = (i * 40) + "ms";
+
+    const priceClass = c.price === "free" ? "price free-badge" : "price";
+
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="card-icon">${c.abbr}</div>
+        <div class="card-titles">
+          <div class="card-name">${c.name}</div>
+          <div class="card-maker">${c.maker}</div>
+        </div>
+      </div>
+      <div class="card-super">${c.super}</div>
+      <div class="tags">${c.tasks.map(t => `<span class="tag ${c.tagColor}">${t}</span>`).join("")}</div>
+      <div class="card-foot">
+        <span class="${priceClass}">${c.priceLabel}</span>
+        <a class="go-btn" href="${c.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+          Перейти на сайт
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H5M10 2V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </a>
+      </div>
+      <div class="card-detail">
+        <p style="margin-bottom:10px">${c.desc}</p>
+        <div class="pros-cons">
+          <div class="pro-box"><div class="pc-label">плюс</div>${c.pro}</div>
+          <div class="con-box"><div class="pc-label">минус</div>${c.con}</div>
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click", () => {
+      card.classList.toggle("open");
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function searchHF() {
+  const q = document.getElementById("hf-query").value.trim();
+  if (!q) return;
+  window.open(`https://huggingface.co/models?search=${encodeURIComponent(q)}&sort=downloads`, "_blank", "noopener");
+}
+
+document.getElementById("hf-query").addEventListener("keydown", e => {
+  if (e.key === "Enter") searchHF();
+});
+
+makePills("task-pills", TASKS, () => activeTask, v => { activeTask = v; });
+makePills("price-pills", PRICES, () => activePrice, v => { activePrice = v; });
+render();
+</script>
+</body>
+</html>
